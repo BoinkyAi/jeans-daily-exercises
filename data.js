@@ -3,8 +3,8 @@
    how-to steps, tips, and a demo video key (resolved to a verified YouTube id in videos.js). */
 (function () {
   const PATHS = [
-    { id: "sit", name: "Sit-to-stand & squats", group: "Legs", icon: "🪑",
-      why: "The move behind getting out of a chair, off the toilet and out of the car. Strong legs are the best protection against falls." },
+    { id: "sit", name: "Squats", group: "Legs", icon: "🏋️‍♀️",
+      why: "The move behind getting up from a chair, off the toilet and out of the car. Strong legs are the best protection against falls. The ladder is your handrail at first, then just a safety net." },
     { id: "step", name: "Steps & lunges", group: "Legs", icon: "🦵",
       why: "One-leg strength for stairs and curbs, and for catching yourself when you trip." },
     { id: "hinge", name: "Hips & glutes", group: "Legs", icon: "🍑",
@@ -35,48 +35,41 @@
   const EX = [];
   function E(id, path, lvl, name, type, sets, target, o) { EX.push(Object.assign({ id, path, lvl, name, type, sets, target, rest: 60, equip: [], flags: [] }, o)); }
 
-  /* ---------- Sit-to-stand & squats ---------- */
-  E("chair-stand-hands", "sit", 1, "Chair stand with your hands", "reps", 2, 8, { equip: ["chair"], v: "chair-stand-hands",
-    how: ["Put a sturdy chair with its back against the wall or the ladder so it can't slide.",
-      "Sit near the front of the seat, feet flat and hip-width apart, a little behind your knees.",
-      "Lean forward — nose over toes — and push down with your hands on your thighs or the armrests to stand up tall.",
-      "Reach back for the seat and sit down slowly. Don't drop."],
-    tips: ["Breathe out as you stand up", "Use your hands only as much as you need", "A firm cushion on the seat makes it easier"],
-    goal: "2 × 10 with only light help from your hands" });
-  E("chair-stand", "sit", 2, "Chair stand, arms crossed", "reps", 2, 10, { equip: ["chair"], v: "chair-stand",
-    how: ["Chair against the wall or the ladder, sit near the front of the seat.",
-      "Cross your arms over your chest.",
-      "Lean forward and stand up tall without using your hands.",
-      "Sit back down slowly and with control."],
-    tips: ["Feet flat, knees pointing the same way as your toes", "Stand all the way up and squeeze your buttocks at the top"],
-    goal: "3 × 10 without using your hands" });
-  E("slow-chair-stand", "sit", 3, "Slow chair stand", "reps", 3, 10, { equip: ["chair"], v: "slow-chair-stand",
-    how: ["Arms crossed, chair against the wall or the ladder.",
-      "Stand up at normal speed.",
-      "Take a slow 3 seconds to sit back down: 1… 2… 3.",
-      "Touch the seat, then stand straight back up."],
-    tips: ["The slow lowering is where the strength comes from", "Keep your weight in your heels and midfoot"],
-    goal: "3 × 10 with a slow, controlled sit every time" });
-  E("goblet-chair-squat", "sit", 4, "Goblet squat to the chair (8 lb)", "reps", 3, 10, { equip: ["chair", "weights"], v: "goblet-chair-squat",
-    how: ["Hold one 8 lb weight upright against your chest with both hands.",
-      "Stand in front of the chair (against the wall), feet a little wider than your hips.",
-      "Sit your hips back and down until you lightly touch the seat — don't sit down.",
-      "Push through your whole foot to stand tall."],
-    tips: ["Chest up, weight close to your body", "Knees follow your toes"],
-    goal: "3 × 12 with good control" });
-  E("goblet-squat", "sit", 5, "Goblet squat (8 lb)", "reps", 3, 10, { equip: ["weights"], v: "goblet-squat",
+  /* ---------- Squats (ladder first, then weights) ---------- */
+  E("ladder-squat", "sit", 1, "Squat holding the ladder", "reps", 2, 10, { equip: ["ladder"], v: "ladder-squat",
+    how: ["Face the ladder and hold a rung at waist height with both hands, feet hip-width apart.",
+      "Sit your hips back and down as if into a chair, as low as is comfortable.",
+      "Push through your whole foot to stand tall, using your arms only as much as you need."],
+    tips: ["Knees follow your toes", "Chest up, heels down"], goal: "3 × 12 with only light help from your hands" });
+  E("ladder-squat-light", "sit", 2, "Squat, fingertips on a rung", "reps", 3, 12, { equip: ["ladder"], v: "ladder-squat-light",
+    how: ["Fingertips resting lightly on a rung at waist height.",
+      "Squat down as low as is comfortable — thighs level with your knees is plenty.",
+      "Stand tall, letting your legs do all the work."],
+    tips: ["Don't pull on the rung — it's there to steady you"], goal: "3 × 15 without pulling on the rung" });
+  E("ladder-squat-slow", "sit", 3, "Slow squat at the ladder", "reps", 3, 10, { equip: ["ladder"], v: "ladder-squat-light",
+    how: ["Hands hovering just above a rung.", "Take a slow 3 seconds to squat down: 1… 2… 3.", "Stand back up at normal speed."],
+    tips: ["The slow lowering is where the strength comes from"], goal: "3 × 12, slow and steady" });
+  E("goblet-squat", "sit", 4, "Goblet squat (8 lb)", "reps", 3, 10, { equip: ["weights"], v: "goblet-squat",
     how: ["Stand facing the ladder, an arm's length away, so you can grab a rung if you need to.",
       "Hold one 8 lb weight upright against your chest.",
       "Squat down as low as is comfortable — thighs level with your knees is plenty.",
       "Stand back up tall."],
-    tips: ["Heels stay down", "Go only as deep as your knees and hips like"],
-    goal: "3 × 12 with steady form" });
+    tips: ["Heels stay down", "Go only as deep as your knees and hips like"], goal: "3 × 12 with steady form" });
+  E("goblet-squat-pause", "sit", 5, "Goblet squat with a pause (8 lb)", "reps", 3, 10, { equip: ["weights"], v: "goblet-squat-pause",
+    how: ["Ladder in front of you, an arm's length away.", "Hold one 8 lb weight upright against your chest.", "Squat down, pause 2 seconds at the bottom, then stand tall."],
+    tips: ["Stay tall through the pause — no slumping"], goal: "3 × 12 with a steady pause" });
   E("vest-goblet-squat", "sit", 6, "Goblet squat with the weight vest", "reps", 3, 10, { equip: ["weights", "vest"], v: "goblet-squat",
-    how: ["Put on the 10 lb vest, snug and even.",
-      "Hold one 8 lb weight against your chest, ladder in front of you.",
-      "Squat as low as is comfortable, then stand tall."],
-    tips: ["Same form as without the vest — if it slips, go back a step", "Skip the vest if your back hurts"],
-    goal: "3 × 12 — you've mastered this path. Keep it up 2 times a week." });
+    how: ["Put on the 10 lb vest, snug and even.", "Hold one 8 lb weight against your chest, ladder in front of you.", "Squat as low as is comfortable, then stand tall."],
+    tips: ["Same form as without the vest — if it slips, go back a step", "Skip the vest if your back hurts"], goal: "3 × 12" });
+  E("ladder-one-leg-squat", "sit", 7, "One-leg squat holding the ladder", "reps", 3, 5, { side: true, equip: ["ladder"], v: "ladder-one-leg-squat",
+    how: ["Face the ladder, both hands on a rung at waist height.",
+      "Stand on one leg, the other foot just off the floor in front of you.",
+      "Bend the standing knee and sit back a little, only as far as you can control.",
+      "Push back up, using your arms as little as you can. Switch legs."],
+    tips: ["A small range is fine — depth comes with time", "Knee stays in line with your toes"], goal: "3 × 8 per leg — you've mastered this path." });
+  /* retired chair versions: kept only so days already saved with them still display */
+  ["chair-stand-hands|Chair stand with your hands", "chair-stand|Chair stand, arms crossed", "slow-chair-stand|Slow chair stand", "goblet-chair-squat|Goblet squat to the chair (8 lb)"].forEach(x => {
+    const [id, name] = x.split("|"); E(id, "sit", 0, name, "reps", 2, 10, { retired: true, v: id, how: ["Replaced by the ladder squats."] }); });
 
   /* ---------- Steps & lunges ---------- */
   E("ladder-march", "step", 1, "Standing march holding the ladder", "reps", 2, 20, { unit: "steps", equip: ["ladder"], v: "ladder-march",
@@ -249,20 +242,22 @@
       "Walk one hand up the rungs, as high as is comfortable.",
       "Hold 2 seconds, then walk it back down.", "Switch arms."],
     tips: ["Stand tall — don't arch your back", "Stop below any pinch in the shoulder"], goal: "2 × 5 per arm, reaching high comfortably" });
-  E("seated-press-one", "press", 2, "Seated one-arm press (8 lb)", "reps", 2, 8, { side: true, equip: ["chair", "weights"], flags: ["overhead"], v: "seated-press-one",
-    how: ["Sit tall on the chair, the weight at shoulder height.",
+  E("one-arm-press-ladder", "press", 2, "One-arm press, other hand on the ladder (8 lb)", "reps", 3, 8, { side: true, equip: ["ladder", "weights"], flags: ["overhead"], v: "one-arm-press-ladder",
+    how: ["Stand side-on to the ladder, near hand on a rung at chest height, the 8 lb weight at your other shoulder.",
       "Press it up until your arm is almost straight.",
-      "Lower slowly back to shoulder height.", "Switch arms after all the reps."],
-    tips: ["Too heavy? Do it without weight, or hold the weight in both hands"], goal: "2 × 10 per arm" });
-  E("seated-press", "press", 3, "Seated press, both arms (8 lb each)", "reps", 3, 8, { equip: ["chair", "weights"], flags: ["overhead"], v: "seated-press",
-    how: ["Sit tall, a weight at each shoulder.", "Press both up until your arms are almost straight.", "Lower slowly."],
-    tips: ["Ribs down — no leaning back"], goal: "3 × 10" });
-  E("standing-press", "press", 4, "Standing press (8 lb each)", "reps", 3, 10, { equip: ["weights"], flags: ["overhead"], v: "standing-press",
-    how: ["Stand tall, feet hip-width, a weight at each shoulder.", "Squeeze your buttocks and press up.", "Lower slowly."],
+      "Lower slowly back to your shoulder. Switch sides after all the reps."],
+    tips: ["Stand tall — no leaning away from the weight", "Too heavy? Start without the weight"], goal: "3 × 10 per arm" });
+  E("standing-press", "press", 3, "Standing press, both arms (8 lb each)", "reps", 3, 10, { equip: ["weights"], flags: ["overhead"], v: "standing-press",
+    how: ["Stand tall, feet hip-width, a weight at each shoulder.", "Squeeze your buttocks and press both up.", "Lower slowly."],
     tips: ["Your back stays straight — no arching"], goal: "3 × 12" });
+  E("press-slow", "press", 4, "Standing press with a slow lowering", "reps", 3, 10, { equip: ["weights"], flags: ["overhead"], v: "standing-press",
+    how: ["A weight at each shoulder, standing tall.", "Press up.", "Take 3 slow seconds to lower: 1… 2… 3."],
+    goal: "3 × 12" });
   E("vest-press", "press", 5, "Standing press with the weight vest", "reps", 3, 10, { equip: ["weights", "vest"], flags: ["overhead"], v: "standing-press",
     how: ["Wear the vest.", "Press both weights up from your shoulders.", "Lower slowly."],
     tips: ["Skip the vest if your back hurts"], goal: "3 × 12 — you've mastered this path." });
+  ["seated-press-one|Seated one-arm press (8 lb)", "seated-press|Seated press, both arms (8 lb each)"].forEach(x => {
+    const [id, name] = x.split("|"); E(id, "press", 0, name, "reps", 3, 8, { retired: true, flags: ["overhead"], v: id, how: ["Replaced by the standing presses."] }); });
 
   /* ---------- Core ---------- */
   E("heel-slide", "core", 1, "Heel slides", "reps", 2, 8, { side: true, equip: ["mat"], flags: ["floor"], v: "heel-slide",
@@ -389,30 +384,33 @@
     how: ["Hands hovering near the rung.", "Stand on one leg on the line, arms helping you balance.", "Grab the rung any time."],
     goal: "3 × 30 seconds per leg — you've mastered this path." });
 
-  /* ---------- Treadmill walking (target = minutes) ---------- */
+  /* ---------- Treadmill walking (target = minutes; never under 20) ---------- */
   const tm = "Clip the safety key to your clothes. Start the belt slowly while standing on the side rails, then step on. Hold the rails lightly for balance only.";
-  E("walk-10", "walk", 1, "10-minute easy walk", "walk", 1, 10, { equip: ["treadmill"], v: "treadmill-safety", setup: tm,
-    how: ["Start slowly (about 1 mph) for a minute.", "Settle into an easy pace — you can chat comfortably.", "Slow down for the last minute, stop the belt fully, then step off."],
-    tips: ["Look ahead, not at your feet"], goal: "10 minutes feels easy" });
-  E("walk-15", "walk", 2, "15-minute walk", "walk", 1, 15, { equip: ["treadmill"], v: "treadmill-safety", setup: tm,
-    how: ["2 minutes easy.", "Pick up to a comfortable brisk pace: you can talk, but not sing.", "2 minutes easy to finish."],
-    goal: "15 minutes feels comfortable" });
-  E("walk-20", "walk", 3, "20-minute brisk walk", "walk", 1, 20, { equip: ["treadmill"], v: "treadmill-safety", setup: tm,
-    how: ["3 minutes easy.", "Brisk walk (talk but not sing).", "3 minutes easy to finish."], goal: "20 minutes feels comfortable" });
-  E("walk-25-int", "walk", 4, "25-minute walk with brisk spells", "walk", 1, 25, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
-    how: ["5 minutes easy.", "Then 3 rounds: 2 minutes brisk, 2 minutes easy.", "Walk easy to finish."],
-    tips: ["Brisk = a little puffed but still able to talk"], goal: "25 minutes, brisk spells feel good" });
-  E("walk-30", "walk", 5, "30-minute brisk walk", "walk", 1, 30, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
+  E("walk-20", "walk", 1, "20-minute brisk walk", "walk", 1, 20, { equip: ["treadmill"], v: "treadmill-safety", setup: tm,
+    how: ["3 minutes easy.", "Brisk walk — you can talk, but not sing.", "3 minutes easy to finish, then stop the belt fully before stepping off."],
+    tips: ["Look ahead, not at your feet"], goal: "20 minutes brisk feels comfortable" });
+  E("walk-25-int", "walk", 2, "25-minute walk with brisk spells", "walk", 1, 25, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
+    how: ["5 minutes easy.", "Then 4 rounds: 3 minutes fast, 1 minute easy.", "Walk easy to finish."],
+    tips: ["Fast = a little puffed but still able to talk"], goal: "25 minutes, fast spells feel good" });
+  E("walk-30", "walk", 3, "30-minute brisk walk", "walk", 1, 30, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
     how: ["5 minutes easy.", "20 minutes brisk.", "5 minutes easy."], goal: "30 minutes brisk feels comfortable" });
-  E("walk-30-incline", "walk", 6, "30-minute walk with a gentle hill", "walk", 1, 30, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
-    how: ["5 minutes easy, flat.", "Raise the incline to 2–4% and walk briskly.", "Lower the incline and walk easy for the last 5 minutes."],
+  E("walk-30-incline", "walk", 4, "30-minute walk with a gentle hill", "walk", 1, 30, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
+    how: ["5 minutes easy, flat.", "Raise the incline to 3–5% and walk briskly.", "Lower the incline and walk easy for the last 5 minutes."],
     tips: ["Don't hang on to the rails on a hill — slow down instead"], goal: "30 minutes with incline feels comfortable" });
-  E("walk-vest", "walk", 7, "Walk with the weight vest", "walk", 1, 20, { equip: ["treadmill", "vest"], v: "vest-walk", setup: tm,
-    how: ["Put the vest on, snug and even.", "5 minutes easy, then a brisk walk.", "Add 5 minutes per week, up to 30."],
-    tips: ["Back sore? Take the vest off and tell your doctor", "Not for the slackboard or balance work"], goal: "30 minutes with the vest" });
-  E("walk-vest-incline", "walk", 8, "Vest walk with hills", "walk", 1, 30, { equip: ["treadmill", "vest"], v: "vest-walk", setup: tm,
+  E("walk-vest", "walk", 5, "Walk with the weight vest", "walk", 1, 25, { equip: ["treadmill", "vest"], v: "vest-walk", setup: tm,
+    how: ["Put the vest on, snug and even.", "5 minutes easy, then brisk.", "Add 5 minutes a week, up to 35."],
+    tips: ["Back sore? Take the vest off and tell your doctor", "Not for the slackboard or balance work"], goal: "35 minutes with the vest" });
+  E("walk-vest-incline", "walk", 6, "Vest walk with hills", "walk", 1, 30, { equip: ["treadmill", "vest"], v: "vest-walk", setup: tm,
     how: ["Vest on. 5 minutes easy.", "4 rounds: 3 minutes at 3–5% incline, 2 minutes flat.", "Easy to finish."],
-    goal: "Keep it up 2–3 times a week — you've mastered this path." });
+    goal: "30 minutes with hills feels comfortable" });
+  E("walk-40-hills", "walk", 7, "40-minute walk with hills", "walk", 1, 40, { equip: ["treadmill"], v: "treadmill-intervals", setup: tm,
+    how: ["5 minutes easy.", "Alternate 4 minutes at 4–6% incline with 2 minutes flat, brisk.", "5 minutes easy to finish."],
+    goal: "Keep it up — you've mastered this path. Add the vest on some days." });
+  E("walk-warmup", null, 0, "Treadmill walk", "walk", 1, 20, { equip: ["treadmill"], v: "treadmill-safety", setup: tm,
+    how: ["5 minutes easy to warm up.", "Then brisk — you can talk, but not sing.", "Slow down for the last 2 minutes."],
+    tips: ["This is your warm-up and your heart workout for the day"] });
+  ["walk-10|10-minute easy walk|10", "walk-15|15-minute walk|15"].forEach(x => {
+    const [id, name, m] = x.split("|"); E(id, "walk", 0, name, "walk", 1, +m, { retired: true, equip: ["treadmill"], v: "treadmill-safety", how: ["Replaced by walks of 20 minutes or more."] }); });
 
   E("walk-outside", null, 0, "Walk outside", "walk", 1, 20, {
     how: ["Pick a safe, even route and wear supportive shoes.", "Start easy for a few minutes, then walk briskly — you can talk, but not sing.", "Slow down for the last few minutes."],
@@ -453,8 +451,8 @@
     setup: "Loop the band around a rung at head height and check it holds.",
     how: ["Hold the band ends, step back until taut.", "Pull toward your face, elbows high, hands finishing beside your ears.", "Return slowly."],
     tips: ["Great for posture"] });
-  X("band-pulldown", "Band pulldown", "reps", 2, 12, { equip: ["ladder", "band", "chair"], flags: ["overhead"], v: "band-pulldown", zone: "upper",
-    setup: "Loop the band around a high rung and check it holds. Sit on the chair facing the ladder.",
+  X("band-pulldown", "Band pulldown, kneeling at the ladder", "reps", 2, 12, { equip: ["ladder", "band", "mat"], flags: ["overhead", "kneel"], v: "band-pulldown", zone: "upper",
+    setup: "Loop the band around a high rung and check it holds. Kneel on the folded mat facing the ladder.",
     how: ["Arms up, holding the band.", "Pull your elbows down to your sides, chest proud.", "Let your arms go up slowly."] });
   X("biceps-curl", "Biceps curl (8 lb)", "reps", 2, 10, { equip: ["weights"], v: "biceps-curl", zone: "upper",
     how: ["Stand tall, a weight in each hand, palms forward.", "Bend your elbows to bring the weights up.", "Lower slowly."],

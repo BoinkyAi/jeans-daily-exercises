@@ -215,3 +215,9 @@ details.how li, .howlist li { margin: .25rem 0; }
   .check .thumb { width: 4.2rem; aspect-ratio: 1 / 1; }
   .check .thumb .play { width: 2rem; height: 2rem; font-size: .9rem; }
 }
+
+/* "Too easy" / "Too hard" on every exercise */
+.adjust { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .8rem; }
+.adjbtn { min-height: 3rem; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
+.adjbtn[data-act="harder"] { border-color: var(--brand); color: var(--brand); }
+.rnote.down { background: var(--accent-soft); border-radius: 12px; padding: .55rem .8rem; }

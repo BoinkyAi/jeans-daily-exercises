@@ -4,7 +4,7 @@
   const D = window.SS_DATA, V = window.SS_VIDEOS || {};
   const EX = {}; D.EX.forEach(e => { EX[e.id] = e; });
   const PATH = {}; D.PATHS.forEach(p => { PATH[p.id] = p; });
-  const STEPS = {}; D.PATHS.forEach(p => { STEPS[p.id] = D.EX.filter(e => e.path === p.id && e.lvl > 0 && !e.altOnly).sort((a, b) => a.lvl - b.lvl); });
+  const STEPS = {}; D.PATHS.forEach(p => { STEPS[p.id] = D.EX.filter(e => e.path === p.id && e.lvl > 0 && !e.altOnly && !e.retired).sort((a, b) => a.lvl - b.lvl); });
   const WARM = {}; D.WARM.forEach(w => { WARM[w.id] = w; });
   const COOL = {}; D.COOL.forEach(c => { COOL[c.id] = c; });
   const PLAN_V = 1;
@@ -14,7 +14,7 @@
   const EQUIP = [
     { k: "ladder", label: "Swedish ladder" }, { k: "band", label: "Resistance bands" }, { k: "weights", label: "8 lb hand weights (pair)" },
     { k: "vest", label: "10 lb weight vest" }, { k: "treadmill", label: "Treadmill" }, { k: "slack", label: "GIBBON slackboard" },
-    { k: "mat", label: "Yoga mat" }, { k: "chair", label: "Sturdy chair" }];
+    { k: "mat", label: "Yoga mat" }];
   const EQUIP_LABEL = {}; EQUIP.forEach(q => { EQUIP_LABEL[q.k] = q.label; });
   const HEALTH = [
     { k: "bone", label: "Osteoporosis or osteopenia", hides: ["flex", "twist"], note: "Stretches that round or twist the spine are left out. Bend at the hips, not the waist — the hip hinge in your plan teaches exactly that." },
@@ -33,13 +33,15 @@
 
   /* ---------------- state ---------------- */
   const KEY = "strongsteady.v1";
+  /* starting steps for someone in good health and mobility (the questions can move any of them) */
+  const START = { sit: 3, step: 3, hinge: 3, calf: 1, push: 2, row: 2, press: 1, core: 2, carry: 1, balance: 3, slack: 1, walk: 1, floor: 2 };
   function defaults() {
-    const level = {}; D.PATHS.forEach(p => { level[p.id] = 0; });
+    const level = {}; D.PATHS.forEach(p => { level[p.id] = START[p.id] || 0; });
     const equip = {}; EQUIP.forEach(q => { equip[q.k] = true; });
     const health = {}; HEALTH.forEach(h => { health[h.k] = false; });
     return { v: 1, onboarded: false, name: "Jean", age: 65,
       settings: { week: { 0: "rest", 1: "strength", 2: "walk", 3: "walk", 4: "strength", 5: "rest", 6: "walk" }, minutes: 30, text: "large", theme: "light", sound: true, equip, health },
-      level, log: {}, plans: {}, drafts: {}, shuffle: {}, checkups: [] };
+      level, bump: {}, log: {}, plans: {}, drafts: {}, shuffle: {}, checkups: [], mig: 2 };
   }
   function load() {
     const base = defaults();
@@ -53,6 +55,14 @@
         s.level = Object.assign(base.level, s.level || {});
         ["log", "plans", "drafts", "shuffle"].forEach(k => { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
         if (!Array.isArray(s.checkups)) s.checkups = [];
+        if (!s.bump || typeof s.bump !== "object") s.bump = {};
+        if (!s.mig || s.mig < 2) {
+          /* v2: chair moves became ladder moves, seated presses standing ones, walks start at 20 minutes */
+          const remap = { sit: [0, 1, 2, 3, 3, 5], press: [0, 1, 1, 2, 4], walk: [0, 0, 0, 1, 2, 3, 4, 5] };
+          Object.keys(remap).forEach(k => { const m = remap[k]; s.level[k] = m[Math.min(s.level[k] || 0, m.length - 1)]; });
+          if (!s.onboarded) Object.keys(START).forEach(k => { s.level[k] = Math.max(s.level[k] || 0, START[k]); });
+          s.mig = 2;
+        }
         return s;
       }
     } catch (e) { /* fall through */ }
@@ -79,11 +89,14 @@
   function vid(key) { const v = V[key]; return v && v.id ? v : null; }
   function thumb(id) { return "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; }
   function unitWord(e, n) { if (e.type === "hold") return n === 1 ? "second" : "seconds"; if (e.type === "walk") return "minutes"; if (e.unit) return e.unit; return n === 1 ? "time" : "times"; }
+  function bumpStep(e) { return e.type === "walk" ? 5 : e.type === "hold" ? (e.verb ? 15 : 10) : (e.target >= 10 ? 2 : 1); }
+  function bumpCap(e) { return e.type === "walk" ? 60 : e.type === "hold" ? 120 : 30; }
+  function tgt(e) { return Math.min(bumpCap(e), e.target + (S.bump[e.id] || 0) * bumpStep(e)); }
   function doseText(e, sets) {
-    const n = sets || e.sets;
-    if (e.type === "walk") return e.target + " minutes";
+    const n = sets || e.sets, t = tgt(e);
+    if (e.type === "walk") return t + " minutes";
     const per = e.side ? " each side" : "";
-    return n + (n === 1 ? " set" : " sets") + " × " + e.target + " " + (e.type === "hold" ? (e.verb ? "seconds of walking" : "seconds") : unitWord(e, e.target)) + per;
+    return n + (n === 1 ? " set" : " sets") + " × " + t + " " + (e.type === "hold" ? (e.verb ? "seconds of walking" : "seconds") : unitWord(e, t)) + per;
   }
 
   /* ---------------- rules: equipment, health, levels ---------------- */
@@ -153,18 +166,18 @@
     const other = ab === "A" ? ["step", "hinge", "carry", "press"] : ["sit", "push", "core", "calf"];
     for (const k of other) { if (cards.length >= count) break; if (cards.some(c => c.path === k)) continue; const c = cardFor("s" + cards.length, k); if (c) cards.push(c); }
     const bal = [cardFor("b0", "balance"), m >= 30 ? cardFor("b1", "slack") : null].filter(Boolean);
-    const first = allowed(WARM["w-treadmill"]) ? "w-treadmill" : "w-march";
+    const tread = allowed(EX["walk-warmup"]) ? { slot: "w0", path: null, ex: "walk-warmup" } : null;
     const up = shuffled(D.WARM.filter(w => w.tag === "upper" && allowed(w)).map(w => w.id), rng);
     const low = shuffled(D.WARM.filter(w => w.tag === "lower" && allowed(w)).map(w => w.id), rng);
-    const nWarm = m <= 20 ? 1 : (m <= 30 ? 2 : 3);
+    const nWarm = m <= 20 ? 1 : 2;
     const seq = ab === "A" ? [up, low, up] : [low, up, low];
-    const warm = [first]; const used = new Set();
-    for (let i = 0; i < 3 && warm.length < nWarm + 1; i++) { const id = (seq[i] || []).find(x => !used.has(x)); if (id) { warm.push(id); used.add(id); } }
+    const warm = tread ? [] : ["w-march"]; const used = new Set(), want = warm.length + nWarm;
+    for (let i = 0; i < 3 && warm.length < want; i++) { const id = (seq[i] || []).find(x => !used.has(x)); if (id) { warm.push(id); used.add(id); } }
     const floor = ab === "B" && !S.settings.health.nofloor ? cardFor("f0", "floor") : null;
     const cool = floor && onMat.length
       ? shuffled(onMat, rng).slice(0, 2).concat(shuffled(standing, rng).slice(0, m <= 20 ? 0 : 1))
       : shuffled(standing, rng).slice(0, m <= 20 ? 2 : 3);
-    return { v: PLAN_V, date: dateStr, kind, ab, name: ab === "A" ? "Strength A — squats, rows, push-ups" : "Strength B — steps, hips, arms", cards: cards.concat(bal), warm, cool, floor };
+    return { v: PLAN_V, date: dateStr, kind, ab, name: ab === "A" ? "Strength A — squats, rows, push-ups" : "Strength B — steps, hips, arms", cards: (tread ? [tread] : []).concat(cards, bal), warm, cool, floor };
   }
   function planFor(dateStr) { const fz = S.plans[dateStr]; return fz && fz.v === PLAN_V ? fz : genPlan(dateStr); }
   function freeze(dateStr) { if (!S.plans[dateStr]) S.plans[dateStr] = genPlan(dateStr); }
@@ -175,8 +188,8 @@
     let sec = plan.warm.reduce((t, id) => t + (id === "w-treadmill" ? 300 : (id === "w-march" ? 120 : 60)), 0) + plan.cool.length * 60;
     allCards(plan).forEach(c => {
       const e = EX[c.ex], n = setsFor(plan, e), sides = e.side ? 2 : 1;
-      if (e.type === "walk") { sec += e.target * 60; return; }
-      const work = (e.type === "hold" ? e.target : e.target * 4) * sides;
+      if (e.type === "walk") { sec += tgt(e) * 60; return; }
+      const work = (e.type === "hold" ? tgt(e) : tgt(e) * 4) * sides;
       sec += n * (work + (e.path === "balance" || e.path === "slack" ? 20 : e.rest)) + 30;
     });
     return Math.max(10, Math.round(sec / 300) * 5);
@@ -200,7 +213,7 @@
       const e = EX[c.ex], done = (r.sets[c.slot] || []).filter(Boolean).length;
       if (!done) return;
       moves++; sets += done;
-      if (e.type === "walk") walkMin += e.target;
+      if (e.type === "walk") walkMin += tgt(e);
       if (e.path === "balance" || e.path === "slack" || e.id === "tandem-walk") balance = true;
     });
     if (r.check["w-treadmill"]) walkMin += 5;
@@ -209,15 +222,7 @@
     if (!sets && !checks && !prev.finished) { delete S.log[d]; return; }
     S.log[d] = { kind: plan.kind, name: plan.name, moves, sets, checks, walkMin, balance, ups: r.ups.length, finished: !!prev.finished, ts: Date.now() };
   }
-  function lastRating(exId, before) {
-    const dates = Object.keys(S.drafts).filter(d => d < before).sort().reverse();
-    for (const d of dates) {
-      const p = S.plans[d], r = S.drafts[d]; if (!p || !r.rate) continue;
-      const c = allCards(p).find(x => x.ex === exId && r.rate[x.slot]);
-      if (c) return r.rate[c.slot];
-    }
-    return null;
-  }
+
 
   /* ---------------- rendering ---------------- */
   const app = () => $("#app");
@@ -279,13 +284,13 @@
       h += finishBlock(dateStr, L, "Mark today done");
       return h;
     }
+    const strength = plan.cards.filter(c => /^s/.test(c.slot)), bal = plan.cards.filter(c => /^b/.test(c.slot)), walk = plan.cards.filter(c => /^w/.test(c.slot));
+    let n = 1;
+    if (walk.length) { h += sectionHead(n++ + ". Walk", plan.kind === "strength" ? "On the treadmill — this is your warm-up" : "Safety key on, start slowly"); walk.forEach(c => { h += exCard(plan, c, dateStr, dr); }); }
     if (plan.warm.length) {
-      h += sectionHead("1. Warm up", "Gently, about " + (plan.warm.includes("w-treadmill") ? "8" : "5") + " minutes");
+      h += sectionHead(n++ + (walk.length ? ". Loosen up" : ". Warm up"), walk.length ? "A minute or two for the joints, at the ladder" : "Gently, about 5 minutes");
       h += '<div class="checklist">' + plan.warm.map(id => checkItem(WARM[id], dateStr, dr)).join("") + "</div>";
     }
-    const strength = plan.cards.filter(c => /^s/.test(c.slot)), bal = plan.cards.filter(c => /^b/.test(c.slot)), walk = plan.cards.filter(c => /^w/.test(c.slot));
-    let n = plan.warm.length ? 2 : 1;
-    if (walk.length) { h += sectionHead(n++ + ". Walk", "Safety key on, start slowly"); walk.forEach(c => { h += exCard(plan, c, dateStr, dr); }); }
     if (bal.length) { h += sectionHead(n++ + ". Balance", "Right next to the ladder — grab a rung whenever you need it"); bal.forEach(c => { h += exCard(plan, c, dateStr, dr); }); }
     if (strength.length) {
       h += sectionHead(n++ + ". Strength", "Rest about a minute between sets. The last few reps should feel hard but still smooth.");
@@ -316,13 +321,13 @@
   }
   function exCard(plan, c, dateStr, dr) {
     const e = EX[c.ex], n = setsFor(plan, e), vals = (dr.sets && dr.sets[c.slot]) || [], done = vals.filter(Boolean).length;
-    const box = "iv-" + c.slot + "-" + e.id, rate = dr.rate && dr.rate[c.slot];
+    const box = "iv-" + c.slot + "-" + e.id;
     const p = e.path ? PATH[e.path] : null, st = e.path ? STEPS[e.path] : null;
     const firstTime = !Object.keys(S.drafts).some(d => d < dateStr && S.plans[d] && allCards(S.plans[d]).some(x => x.ex === e.id && ((S.drafts[d].sets || {})[x.slot] || []).some(Boolean)));
     let h = '<article class="card' + (done >= n ? " complete" : "") + '" id="card-' + c.slot + '">';
     h += '<div class="card-top">' + videoBtn(e.v, box) + '<div class="card-title"><h3><a href="#/ex/' + e.id + '">' + esc(e.name) + "</a></h3>" +
       '<div class="dose-line">' + esc(doseText(e, n)) + "</div>" +
-      (p ? '<div class="step">' + p.icon + " " + esc(p.name) + " · step " + (stepOf(e) + 1) + " of " + st.length + "</div>" : "") + "</div></div>";
+      (p && stepOf(e) >= 0 ? '<div class="step">' + p.icon + " " + esc(p.name) + " · step " + (stepOf(e) + 1) + " of " + st.length + "</div>" : "") + "</div></div>";
     h += '<div class="inline-video" id="' + box + '" hidden></div>';
     if (c.note) h += '<div class="wnote">' + esc(c.note) + "</div>";
     if (c.moved === "down" || c.moved === "up") h += '<div class="wnote">Your step is ' + esc(EX[c.wanted].name) + " (" + esc(whyHidden(EX[c.wanted])) + "), so today it’s this one.</div>";
@@ -331,25 +336,20 @@
       ((e.tips || []).length ? '<ul class="tips">' + e.tips.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "") + "</details>";
     if (e.type === "walk") {
       const ok = vals[0];
-      h += '<div class="sets"><button class="setbtn wide' + (ok ? " done" : "") + '" data-act="set" data-date="' + dateStr + '" data-slot="' + c.slot + '" data-k="0">' + (ok ? "✓ Walked " + e.target + " minutes" : "Tap when you’ve finished your walk") + "</button></div>";
+      h += '<div class="sets"><button class="setbtn wide' + (ok ? " done" : "") + '" data-act="set" data-date="' + dateStr + '" data-slot="' + c.slot + '" data-k="0">' + (ok ? "✓ Walked " + tgt(e) + " minutes" : "Tap when you’ve finished your " + tgt(e) + "-minute walk") + "</button></div>";
     } else {
       h += '<div class="sets" role="group" aria-label="Sets">';
       for (let k = 0; k < n; k++) {
         const ok = vals[k];
         h += '<button class="setbtn' + (ok ? " done" : "") + '" data-act="set" data-date="' + dateStr + '" data-slot="' + c.slot + '" data-k="' + k + '" aria-pressed="' + !!ok + '">' +
-          '<span class="sn">Set ' + (k + 1) + "</span><span class=\"sv\">" + (ok ? "✓" : (e.type === "hold" ? "▶ " + e.target + "s" : e.target)) + "</span>" + (!ok && e.side ? '<span class="su">each side</span>' : "") + "</button>";
+          '<span class="sn">Set ' + (k + 1) + "</span><span class=\"sv\">" + (ok ? "✓" : (e.type === "hold" ? "▶ " + tgt(e) + "s" : tgt(e))) + "</span>" + (!ok && e.side ? '<span class="su">each side</span>' : "") + "</button>";
       }
       h += "</div>";
       if (e.type === "hold" && !done) h += '<p class="muted small center">Tap a set to start the timer' + (e.side ? " (it tells you when to switch sides)" : "") + ".</p>";
     }
-    if (done >= n && e.path) {
-      const ups = (dr.ups || []).find(u => u.slot === c.slot);
-      h += '<div class="rate"><div class="rq">How did that feel?</div><div class="rbtns">' +
-        [["easy", "😊 Easy"], ["ok", "👍 Just right"], ["hard", "😓 Too hard"]].map(r => '<button class="rbtn' + (rate === r[0] ? " on" : "") + '" data-act="rate" data-date="' + dateStr + '" data-slot="' + c.slot + '" data-v="' + r[0] + '">' + r[1] + "</button>").join("") + "</div>";
-      if (ups) h += '<div class="rnote up">⬆️ Next time: <b>' + esc(EX[ups.to].name) + '</b>. <button class="linkbtn" data-act="undo-up" data-date="' + dateStr + '" data-slot="' + c.slot + '">Undo</button></div>';
-      else if (rate === "easy") h += '<div class="rnote">' + (stepOf(e) >= st.length - 1 ? "You’ve reached the top of this path — keep it up!" : "Nice! Another “Easy” next time and you’ll move up a step.") + "</div>";
-      else if (rate === "hard" && stepOf(e) > 0) h += '<div class="rnote">That’s OK — some days are harder. <button class="linkbtn" data-act="step-down" data-date="' + dateStr + '" data-slot="' + c.slot + '">Go back a step next time</button></div>';
-    }
+    const adj = (dr.ups || []).filter(u => u.slot === c.slot).pop();
+    if (e.id !== "walk-outside") h += '<div class="adjust"><button class="adjbtn" data-act="harder" data-date="' + dateStr + '" data-slot="' + c.slot + '">⬆ Too easy</button><button class="adjbtn" data-act="easier" data-date="' + dateStr + '" data-slot="' + c.slot + '">⬇ Too hard</button></div>';
+    if (adj) h += '<div class="rnote ' + (adj.dir > 0 ? "up" : "down") + '">' + esc(adj.msg) + ' <button class="linkbtn" data-act="undo-adj" data-date="' + dateStr + '" data-slot="' + c.slot + '">Undo</button></div>';
     h += "</article>";
     return h;
   }
@@ -382,7 +382,7 @@
       return '<li class="' + cls + '"><a href="#/ex/' + e.id + '"><span class="snum">' + (i < L ? "✓" : i + 1) + '</span><span><b>' + esc(e.name) + '</b><span class="muted small">' + esc(doseText(e)) + (allowed(e) ? "" : " · " + esc(whyHidden(e))) + "</span></span></a>" +
         (i === L ? '<span class="tag">You are here</span>' : '<button class="linkbtn" data-act="set-level" data-path="' + pid + '" data-i="' + i + '">Make this my step</button>') + "</li>";
     }).join("") + "</ol>";
-    h += '<p class="muted">Tap “Easy” after an exercise two sessions in a row and the app moves you up one step automatically.</p>';
+    h += '<p class="muted">On the Today page, tap “⬆ Too easy” on an exercise to move up a step, or “⬇ Too hard” to go back one.</p>';
     return h;
   }
   function viewEx(id) {
@@ -454,8 +454,8 @@
       "<h2>How hard?</h2><ul><li><b>Strength:</b> the last 2–3 repetitions feel hard, but you can still do them smoothly. If you could do 10 more, tap “Easy”; if your form breaks, tap “Too hard”.</li>" +
       "<li><b>Walking:</b> brisk means you can talk but not sing.</li><li><b>Breathe out</b> as you lift, push or stand up. Never hold your breath.</li></ul>" +
       "<h2>How the plan works</h2><ul><li>Each week: strength 2–3 days, walking &amp; balance on others, rest days in between. Change the days in <a href=\"#/settings\">Settings</a>.</li>" +
-      "<li>Strength days alternate: <b>A</b> (sit-to-stand, rows, push-ups, core) and <b>B</b> (steps, hips, arms overhead, carries), plus a little balance practice every time.</li>" +
-      "<li>Every exercise is a step on a path. Tap <b>Easy</b> two sessions in a row and you move up a step. Tap <b>Too hard</b> and you can step back.</li>" +
+      "<li>Every active day starts with at least 20 minutes on the treadmill. Strength days then alternate: <b>A</b> (squats, rows, push-ups, core) and <b>B</b> (steps, hips, arms overhead, carries), plus a little balance practice every time.</li>" +
+      "<li>Every exercise is a step on a path. Tap <b>⬆ Too easy</b> on any exercise and it moves up a step straight away (at the top of a path you get more repetitions or time instead). <b>⬇ Too hard</b> does the opposite. Both can be undone.</li>" +
       "<li>This matches the World Health Organization’s advice for people over 65: about 150 minutes of moderate activity a week, muscle-strengthening on 2 or more days, and balance and strength work on 3 or more days to prevent falls.</li></ul>" +
       "<h2>Setting up</h2><ul><li><b>Swedish ladder:</b> check it’s bolted firmly into the wall before you hang or lean on it. Wear shoes with grip.</li>" +
       "<li><b>Bands:</b> check for nicks and tears. Loop the band around a rung at the height the exercise says (around the rung and through itself), tug it hard to test it, and let it back slowly — never let go when it’s stretched.</li>" +
@@ -486,7 +486,7 @@
     h += '<fieldset><legend>You</legend><label>Name (optional)<input data-act="name" value="' + esc(S.name) + '" maxlength="30" autocomplete="given-name"></label><label>Age<input data-act="age" type="number" min="40" max="100" value="' + esc(S.age) + '" inputmode="numeric"></label></fieldset>';
     h += '<fieldset><legend>Text size</legend><div class="seg">' + [["normal", "A"], ["large", "A+"], ["xl", "A++"]].map(t => '<button type="button" class="segbtn' + (s.text === t[0] ? " on" : "") + '" data-act="text" data-v="' + t[0] + '">' + t[1] + "</button>").join("") + "</div></fieldset>";
     h += '<fieldset><legend>Your week</legend>' + weekEditor() + "</fieldset>";
-    h += '<fieldset><legend>Session length</legend><div class="seg">' + [20, 30, 45].map(m => '<button type="button" class="segbtn' + (s.minutes === m ? " on" : "") + '" data-act="minutes" data-v="' + m + '">' + m + " min</button>").join("") + "</div></fieldset>";
+    h += '<fieldset><legend>Strength time (after your treadmill walk)</legend><div class="seg">' + [20, 30, 45].map(m => '<button type="button" class="segbtn' + (s.minutes === m ? " on" : "") + '" data-act="minutes" data-v="' + m + '">' + m + " min</button>").join("") + "</div></fieldset>";
     h += '<fieldset><legend>Equipment</legend>' + EQUIP.map(q => '<label class="cb"><input type="checkbox" data-act="equip" data-k="' + q.k + '"' + (s.equip[q.k] ? " checked" : "") + "> " + esc(q.label) + "</label>").join("") + "</fieldset>";
     h += '<fieldset><legend>Health notes</legend><p class="muted small">Tick anything that applies; the plan leaves out moves that don’t suit. Your doctor’s or physio’s advice always comes first.</p>' +
       HEALTH.map(x => '<label class="cb"><input type="checkbox" data-act="health" data-k="' + x.k + '"' + (s.health[x.k] ? " checked" : "") + "> " + esc(x.label) + "</label>").join("") + "</fieldset>";
@@ -498,19 +498,19 @@
   }
   const QUIZ = [
     { q: "How many times can you stand up from a chair in 30 seconds, arms crossed?", opts: [
-      ["I need my hands to stand up", { sit: 0, step: 0, hinge: 0, calf: 0 }], ["Fewer than 8", { sit: 1, step: 0, hinge: 0, calf: 0 }],
-      ["8 to 11", { sit: 2, step: 1, hinge: 1, calf: 1 }], ["12 to 15", { sit: 3, step: 2, hinge: 2, calf: 1 }], ["16 or more", { sit: 4, step: 3, hinge: 3, calf: 2 }]] },
+      ["I need my hands to stand up", { sit: 0, step: 0, hinge: 0, calf: 0 }], ["Fewer than 8", { sit: 1, step: 1, hinge: 1, calf: 0 }],
+      ["8 to 11", { sit: 2, step: 2, hinge: 2, calf: 1 }], ["12 to 15", { sit: 3, step: 3, hinge: 3, calf: 1 }], ["16 or more", { sit: 4, step: 4, hinge: 4, calf: 2 }]] },
     { q: "Standing without holding on, how is your balance?", opts: [
-      ["I hold on even with my feet together", { balance: 0, slack: 0 }], ["Heel-to-toe is OK, one leg isn’t", { balance: 2, slack: 0 }],
-      ["I can stand on one leg for 5–10 seconds", { balance: 3, slack: 1 }], ["One leg for 20 seconds or more", { balance: 4, slack: 2 }]] },
+      ["I hold on even with my feet together", { balance: 0, slack: 0 }], ["Heel-to-toe is OK, one leg isn’t", { balance: 2, slack: 1 }],
+      ["I can stand on one leg for 5–10 seconds", { balance: 3, slack: 2 }], ["One leg for 20 seconds or more", { balance: 4, slack: 3 }]] },
     { q: "Push-ups against a wall — how many could you do?", opts: [
       ["Not sure, or just a few", { push: 0, row: 0, press: 0, core: 0, carry: 0 }], ["About 10", { push: 1, row: 1, press: 1, core: 1, carry: 0 }],
-      ["20 or more", { push: 2, row: 2, press: 2, core: 2, carry: 1 }], ["I can do push-ups on my knees or the floor", { push: 4, row: 3, press: 3, core: 3, carry: 2 }]] },
+      ["20 or more", { push: 2, row: 2, press: 1, core: 2, carry: 1 }], ["I can do push-ups on my knees or the floor", { push: 4, row: 3, press: 2, core: 3, carry: 2 }]] },
     { q: "Getting down to the floor and back up?", opts: [
       ["I can’t, or I’d rather not — keep everything standing", { _nofloor: true, floor: 0 }], ["Yes, holding onto something", { floor: 1 }],
       ["Yes, with one hand on something", { floor: 2 }], ["Yes, without help", { floor: 3 }]] },
-    { q: "How long can you walk comfortably?", opts: [
-      ["Under 10 minutes", { walk: 0 }], ["10 to 20 minutes", { walk: 1 }], ["20 to 30 minutes", { walk: 2 }], ["30 minutes or more", { walk: 4 }]] }];
+    { q: "How long can you walk briskly?", opts: [
+      ["About 20 minutes", { walk: 0 }], ["25 to 30 minutes", { walk: 1 }], ["30 minutes, easily", { walk: 2 }], ["30 minutes or more, hills included", { walk: 3 }]] }];
   function viewStart() {
     const s = S.settings;
     let h = '<section class="hero slim"><h1>Find your starting point</h1><div class="hero-meta">Five questions, then your health notes, equipment and week. Answer for how you are now — the plan adjusts as you go.</div></section><form id="quiz" class="form">';
@@ -582,10 +582,46 @@
     else stopRest();
     rerender();
   }
+  /* "Too easy" / "Too hard": move one step along the path (and swap today's card if no set is logged yet);
+     at either end of a path, or for moves without a path, change the dose instead. Always undoable. */
+  function adjust(dateStr, slot, dir) {
+    freeze(dateStr);
+    const plan = S.plans[dateStr], c = cardIn(plan, slot), e = EX[c.ex], dr = draft(dateStr);
+    const untouched = !((dr.sets[slot] || []).some(Boolean));
+    const rec = { slot, dir, ex: e.id };
+    const swapTo = (nx) => { rec.to = nx.id; if (untouched) { rec.swapped = true; c.ex = nx.id; c.moved = null; delete dr.sets[slot]; } };
+    if (e.retired && e.path) {
+      const nx = pick(e.path); if (nx) { rec.kind = "swap"; swapTo(nx.ex); rec.msg = "Switched to: " + nx.ex.name + "."; }
+    } else if (e.path && (dir > 0 ? !(S.bump[e.id] < 0) : !(S.bump[e.id] > 0))) {
+      const i = stepOf(e), from = lvl(e.path), st = STEPS[e.path];
+      if (i + dir >= 0 && i + dir < st.length) {
+        setLevel(e.path, i + dir); const nx = pick(e.path);
+        if (nx && nx.ex.id !== e.id && (stepOf(nx.ex) - i) * dir > 0) {
+          rec.kind = "level"; rec.path = e.path; rec.from = from; swapTo(nx.ex);
+          rec.msg = (dir > 0 ? "⬆ Harder " : "⬇ Easier ") + (rec.swapped ? "from today: " : "next time: ") + nx.ex.name + ".";
+        } else setLevel(e.path, from);
+      }
+    }
+    if (!rec.kind) {
+      const b = S.bump[e.id] || 0, nb = b + dir;
+      if (dir < 0 && e.target + nb * bumpStep(e) < Math.max(1, Math.ceil(e.target / 2))) { toast("This is already the easiest version — do fewer, or rest longer today."); return; }
+      if (dir > 0 && e.target + b * bumpStep(e) >= bumpCap(e)) { toast("That’s the most for this one — try the next step on the Exercises page."); return; }
+      S.bump[e.id] = nb; rec.kind = "bump";
+      rec.msg = (dir > 0 ? "⬆ More from now on: " : "⬇ Less from now on: ") + doseText(e, setsFor(plan, e)) + ".";
+    }
+    dr.ups.push(rec); syncLog(dateStr); save(); rerender(); toast(rec.msg, "Undo", () => undoAdjust(dateStr, slot));
+  }
+  function undoAdjust(dateStr, slot) {
+    const dr = draft(dateStr), plan = S.plans[dateStr], rec = dr.ups.filter(u => u.slot === slot).pop(); if (!rec) return;
+    if (rec.kind === "level") setLevel(rec.path, rec.from);
+    if (rec.kind === "bump") S.bump[rec.ex] = (S.bump[rec.ex] || 0) - rec.dir;
+    if (rec.swapped && plan) { const c = cardIn(plan, slot); if (c) { c.ex = rec.ex; delete dr.sets[slot]; } }
+    dr.ups = dr.ups.filter(u => u !== rec); syncLog(dateStr); save(); rerender(); toast("Undone.");
+  }
   function onClick(ev) {
     const t = ev.target.closest("[data-act]"); if (!t) return;
     const act = t.dataset.act, dateStr = t.dataset.date;
-    if (["check", "set", "rate", "undo-up", "step-down", "daytype", "text", "minutes", "theme", "set-level", "shuffle", "finish", "export", "reset", "demo", "timer30"].includes(act)) ev.preventDefault();
+    if (["check", "set", "harder", "easier", "undo-adj", "daytype", "text", "minutes", "theme", "set-level", "shuffle", "finish", "export", "reset", "demo", "timer30"].includes(act)) ev.preventDefault();
     switch (act) {
       case "check": { freeze(dateStr); const dr = draft(dateStr); dr.check[t.dataset.id] = !dr.check[t.dataset.id]; syncLog(dateStr); save(); rerender(); break; }
       case "set": {
@@ -593,30 +629,14 @@
         const dr = draft(dateStr), arr = dr.sets[slot] = dr.sets[slot] || [];
         if (arr[k]) { arr[k] = false; syncLog(dateStr); save(); rerender(); break; }
         if (e.type === "hold") {
-          const ph = e.side ? [{ label: "Get ready", secs: 5 }, { label: "First side", secs: e.target }, { label: "Switch sides", secs: 8, switch: true }, { label: "Second side", secs: e.target }]
-            : [{ label: "Get ready", secs: 5 }, { label: e.verb ? "Walk" : "Hold", secs: e.target }];
+          const ph = e.side ? [{ label: "Get ready", secs: 5 }, { label: "First side", secs: tgt(e) }, { label: "Switch sides", secs: 8, switch: true }, { label: "Second side", secs: tgt(e) }]
+            : [{ label: "Get ready", secs: 5 }, { label: e.verb ? "Walk" : "Hold", secs: tgt(e) }];
           runPhases(ph, e.name + " · set " + (k + 1), () => markSet(dateStr, slot, k, plan));
         } else markSet(dateStr, slot, k, plan);
         break;
       }
-      case "rate": {
-        const plan = planFor(dateStr), slot = t.dataset.slot, c = cardIn(plan, slot), e = EX[c.ex], v = t.dataset.v, dr = draft(dateStr);
-        const prevUp = dr.ups.find(u => u.slot === slot);
-        if (prevUp && v !== "easy") { setLevel(prevUp.path, prevUp.from); dr.ups = dr.ups.filter(u => u !== prevUp); }
-        dr.rate[slot] = v;
-        if (v === "easy" && !prevUp && e.path) {
-          const p = pick(e.path), i = stepOf(e), st = STEPS[e.path];
-          if (p && p.ex.id === e.id && i < st.length - 1 && lastRating(e.id, dateStr) === "easy") {
-            const from = lvl(e.path); setLevel(e.path, Math.max(from, i + 1));
-            const nx = pick(e.path);
-            if (nx && nx.ex.id !== e.id) { dr.ups.push({ slot, path: e.path, from, to: nx.ex.id }); toast("⬆️ Moving up! Next time: " + nx.ex.name); }
-            else setLevel(e.path, from);
-          }
-        }
-        syncLog(dateStr); save(); rerender(); break;
-      }
-      case "undo-up": { const dr = draft(dateStr), u = dr.ups.find(x => x.slot === t.dataset.slot); if (u) { setLevel(u.path, u.from); dr.ups = dr.ups.filter(x => x !== u); dr.rate[t.dataset.slot] = "ok"; syncLog(dateStr); save(); rerender(); toast("OK — staying on this step."); } break; }
-      case "step-down": { const plan = planFor(dateStr), c = cardIn(plan, t.dataset.slot), e = EX[c.ex]; setLevel(e.path, stepOf(e) - 1); unfreezeFuture(); save(); rerender(); toast("Next time: " + STEPS[e.path][lvl(e.path)].name); break; }
+      case "harder": case "easier": { adjust(dateStr, t.dataset.slot, act === "harder" ? 1 : -1); break; }
+      case "undo-adj": { undoAdjust(dateStr, t.dataset.slot); break; }
       case "set-level": { setLevel(t.dataset.path, +t.dataset.i); unfreezeFuture(); save(); rerender(); toast("Current step: " + STEPS[t.dataset.path][lvl(t.dataset.path)].name); break; }
       case "shuffle": { if (hasProgress(dateStr)) { toast("Already started — finish this one first."); break; } S.shuffle[dateStr] = (S.shuffle[dateStr] || 0) + 1; delete S.plans[dateStr]; save(); rerender(); break; }
       case "finish": {
@@ -682,7 +702,7 @@
     $("#m-body").innerHTML = '<div class="big-emoji">🎉</div><h2>Well done' + (S.name ? ", " + esc(S.name) : "") + "!</h2>" +
       (moves.length ? "<p>You did: " + esc(moves.join(", ")) + ".</p>" : "<p>Every bit of movement counts.</p>") +
       (L.walkMin ? "<p>🚶‍♀️ " + L.walkMin + " minutes of walking.</p>" : "") +
-      ((dr.ups || []).length ? "<p>⬆️ Moving up next time: " + esc(dr.ups.map(u => EX[u.to].name).join(", ")) + ".</p>" : "") +
+      ((dr.ups || []).length ? "<p>" + dr.ups.map(u => esc(u.msg)).join("<br>") + "</p>" : "") +
       (next ? '<p class="muted">Next: ' + esc(prettyDate(next)) + " — " + esc(DT[dayType(next)].label) + ".</p>" : "") +
       '<button class="btn primary big" data-act="close-modal">Close</button>';
     $("#modal").hidden = false;

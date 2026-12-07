@@ -134,16 +134,6 @@ window.SS_VIDEOS = {
 "t": "Heel Raises Standing - Ask Doctor Jo",
 "c": "AskDoctorJo"
 },
-"chair-stand": {
-"id": "2rVOvOU_vmE",
-"t": "Falls Prevention: Sit to Stand - No Hands",
-"c": "Rehab My Patient"
-},
-"chair-stand-hands": {
-"id": "3rURYQYkoQs",
-"t": "Sit-to-Stands – Your Exercise Solution (YES)",
-"c": "Arthritis Foundation"
-},
 "clamshell": {
 "id": "O2KPabIoPPk",
 "t": "Clamshell in Sidelying Exercise for the Hips - Ask Doctor Jo",
@@ -194,15 +184,15 @@ window.SS_VIDEOS = {
 "t": "How to get down to and up from the floor",
 "c": "Royal Osteoporosis Society"
 },
-"goblet-chair-squat": {
-"id": "GlmIqv3RUQU",
-"t": "Goblet Squat to Chair",
-"c": "Samson Physical Therapy"
-},
 "goblet-squat": {
 "id": "_oZYSM-5ZEs",
 "t": "Dumbbell Goblet Squat",
 "c": "E3 Rehab Exercise Library"
+},
+"goblet-squat-pause": {
+"id": "8jeMsehQJK0",
+"t": "Pause Goblet Squats",
+"c": "Nia Shanks"
 },
 "heel-drop": {
 "id": "tZ8gy_V6bxM",
@@ -239,10 +229,25 @@ window.SS_VIDEOS = {
 "t": "Marching Exercise for Seniors",
 "c": "Vive Health"
 },
+"ladder-one-leg-squat": {
+"id": "PkToneYECnY",
+"t": "How to do a Assisted Single Leg Squat",
+"c": "National Academy of Sports Medicine (NASM)"
+},
 "ladder-row": {
 "id": "eCojBl6k_HE",
 "t": "Door frame rows",
 "c": "Nomads Playbook"
+},
+"ladder-squat": {
+"id": "dkzgOJdAo_Y",
+"t": "Easy Assisted Squats for Seniors",
+"c": "Vive Health"
+},
+"ladder-squat-light": {
+"id": "Pegw_SbLYVc",
+"t": "How To Perform The Assisted Squat (TRX Squat) | Squat Without Joint Pain",
+"c": "Dr. Carl Baird"
 },
 "march-bridge": {
 "id": "nXd6rZDHC98",
@@ -253,6 +258,11 @@ window.SS_VIDEOS = {
 "id": "QWAQ7bRpuC8",
 "t": "Farmer Carry March With Dumbbells",
 "c": "PRsAllDay CF Affiliate Talk"
+},
+"one-arm-press-ladder": {
+"id": "lcaWpewC3Wg",
+"t": "Single Arm DB Shoulder Press",
+"c": "Physio Plus Fitness"
 },
 "one-leg": {
 "id": "Dtgh2_LFkBQ",
@@ -304,16 +314,6 @@ window.SS_VIDEOS = {
 "t": "Step Up",
 "c": "Royal Free London NHS Foundation Trust"
 },
-"seated-press": {
-"id": "poD_-zaG9hk",
-"t": "How to Perform a Seated Dumbbell Shoulder Press | Nuffield Health",
-"c": "Nuffield Health"
-},
-"seated-press-one": {
-"id": "MZdT1-Bv9Dg",
-"t": "Single Arm Seated Dumbbell Shoulder Press",
-"c": "My PT Hub"
-},
 "semi-tandem": {
 "id": "mMMRFJT3oAI",
 "t": "Semi Tandem Stance   Exercise",
@@ -343,11 +343,6 @@ window.SS_VIDEOS = {
 "id": "q0GYrGu0388",
 "t": "SlackBoard Exercises for Knee Patients in PT and OT",
 "c": "GIBBON SlackBoards and SlackLines"
-},
-"slow-chair-stand": {
-"id": "x_6ilZQOtuM",
-"t": "Eccentric Sit to Stands",
-"c": "HouseFit Physical Therapy & Fitness"
 },
 "split-squat-weight": {
 "id": "Wcmg-3iHwjQ",
