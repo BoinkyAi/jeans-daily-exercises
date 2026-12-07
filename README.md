@@ -1,4 +1,4 @@
-# Strong & Steady — strength, balance & mobility at home
+# Jean’s Daily Exercises — strength, balance & mobility at home
 
 A static web app with a daily exercise plan for an older adult. It is built around a Swedish ladder (wall bars), resistance bands looped on the rungs, 8 lb hand weights, a 10 lb weight vest, a treadmill, a GIBBON slackboard and a yoga mat.
 

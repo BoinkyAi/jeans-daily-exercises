@@ -1,4 +1,4 @@
-/* Strong & Steady — app logic. Plain JS, no build step; progress is kept in this browser’s localStorage. */
+/* Jean’s Daily Exercises — app logic. Plain JS, no build step; progress is kept in this browser’s localStorage. */
 (function () {
   "use strict";
   const D = window.SS_DATA, V = window.SS_VIDEOS || {};
@@ -37,7 +37,7 @@
     const level = {}; D.PATHS.forEach(p => { level[p.id] = 0; });
     const equip = {}; EQUIP.forEach(q => { equip[q.k] = true; });
     const health = {}; HEALTH.forEach(h => { health[h.k] = false; });
-    return { v: 1, onboarded: false, name: "", age: 65,
+    return { v: 1, onboarded: false, name: "Jean", age: 65,
       settings: { week: { 0: "rest", 1: "strength", 2: "walk", 3: "walk", 4: "strength", 5: "rest", 6: "walk" }, minutes: 30, text: "large", theme: "light", sound: true, equip, health },
       level, log: {}, plans: {}, drafts: {}, shuffle: {}, checkups: [] };
   }
@@ -263,7 +263,7 @@
     const today = todayStr(), plan = planFor(dateStr), dr = S.drafts[dateStr] || { sets: {}, check: {}, rate: {}, ups: [] };
     const isToday = dateStr === today, L = S.log[dateStr];
     let h = "";
-    if (!S.onboarded) h += '<section class="welcome"><h1>Strong &amp; Steady</h1><p>Strength, balance and mobility at home — with the Swedish ladder, bands, light weights, the treadmill and the slackboard.</p><a class="btn primary big" href="#/start">Start here: 6 quick questions</a><p class="muted">Already done? Your plan is below.</p></section>';
+    if (!S.onboarded) h += '<section class="welcome"><h1>Jean’s Daily Exercises</h1><p>Strength, balance and mobility at home — with the Swedish ladder, bands, light weights, the treadmill and the slackboard.</p><a class="btn primary big" href="#/start">Start here: 6 quick questions</a><p class="muted">Already done? Your plan is below.</p></section>';
     h += '<section class="hero"><div class="hello">' + (isToday ? greeting() : esc(prettyDate(dateStr))) + '</div>' +
       '<h1>' + DT[plan.kind].icon + " " + esc(plan.name) + "</h1>" +
       '<div class="hero-meta">' + (isToday ? "Today · " : "") + (plan.kind === "rest" ? "optional 10-minute stretch" : "about " + estimateMin(plan) + " minutes") + "</div>" +
@@ -642,7 +642,7 @@
       case "timer30": runPhases([{ label: "Get ready", secs: 5 }, { label: "Stand up, sit down — count!", secs: 30 }], "30-second chair stand", () => toast("Time! Enter your count.")); break;
       case "export": {
         const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
-        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "strong-and-steady-backup-" + todayStr() + ".json"; document.body.appendChild(a); a.click(); a.remove(); break;
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "jeans-daily-exercises-backup-" + todayStr() + ".json"; document.body.appendChild(a); a.click(); a.remove(); break;
       }
       case "reset": if (confirm("Delete all progress and settings on this device?")) { localStorage.removeItem(KEY); S = load(); location.hash = "#/today"; render(); toast("Everything reset."); } break;
       case "stop-timer": stopTimer(); break;
@@ -660,7 +660,7 @@
     else if (act === "age") { const a = +t.value; if (a >= 40 && a <= 100) { S.age = a; save(); } }
     else if (act === "import" && t.files && t.files[0]) {
       const r = new FileReader();
-      r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || !s.settings || !s.level) throw new Error("bad"); localStorage.setItem(KEY, JSON.stringify(s)); S = load(); render(); toast("Backup loaded."); } catch (e) { toast("That file isn’t a Strong & Steady backup."); } };
+      r.onload = () => { try { const s = JSON.parse(r.result); if (!s || s.v !== 1 || !s.settings || !s.level) throw new Error("bad"); localStorage.setItem(KEY, JSON.stringify(s)); S = load(); render(); toast("Backup loaded."); } catch (e) { toast("That file isn’t a backup from this site."); } };
       r.readAsText(t.files[0]);
     }
   }

@@ -1,6 +1,6 @@
 {
-  "name": "Strong & Steady",
-  "short_name": "Strong&Steady",
+  "name": "Jean’s Daily Exercises",
+  "short_name": "Jean’s Exercises",
   "description": "Strength, balance and mobility at home.",
   "start_url": "./#/today",
   "scope": "./",

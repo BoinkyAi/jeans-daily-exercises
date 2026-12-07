@@ -1,4 +1,4 @@
-/* Strong & Steady — exercise library.
+/* Jean’s Daily Exercises — exercise library.
    Each move: path + lvl (its step on that path), dose (sets x target, reps or seconds), equipment, health flags,
    how-to steps, tips, and a demo video key (resolved to a verified YouTube id in videos.js). */
 (function () {
