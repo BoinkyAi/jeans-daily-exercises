@@ -466,8 +466,10 @@
       "<li><b>Mat:</b> fold it double under your knees when kneeling.</li></ul>" +
       "<h2>Strong bones</h2><ul><li>Bend at the hips (the hinge), not the waist, when you pick things up.</li><li>Strength training, walking with the vest and heel drops all load the bones in a good way.</li>" +
       "<li>With osteoporosis: avoid sit-ups, toe-touches and twisting stretches — switch on the osteoporosis note in Settings and they’re left out.</li></ul>" +
+      "<h2>Handy tips</h2><ul><li><b>Put it on your home screen:</b> on an iPhone or iPad open this page in Safari, tap Share, then “Add to Home Screen”. On Android, open the Chrome menu and tap “Add to Home screen”.</li>" +
+      "<li>Make the text bigger or smaller in <a href=\"#/settings\">Settings</a>.</li><li>Tap a picture to play the demo video; tap the exercise name for the full guide.</li></ul>" +
       "<h2>Learn more</h2><ul><li><a href=\"https://www.who.int/news-room/fact-sheets/detail/physical-activity\" target=\"_blank\" rel=\"noopener\">WHO — physical activity guidelines</a></li>" +
-      "<li><a href=\"https://www.nia.nih.gov/health/exercise-and-physical-activity\" target=\"_blank\" rel=\"noopener\">National Institute on Aging — exercise and physical activity</a></li>" +
+      "<li><a href=\"https://www.nia.nih.gov/health/exercise-and-physical-activity/three-types-exercise-can-improve-your-health-and-physical\" target=\"_blank\" rel=\"noopener\">National Institute on Aging — three types of exercise for older adults</a></li>" +
       "<li><a href=\"https://www.cdc.gov/steadi/hcp/clinical-resources/index.html\" target=\"_blank\" rel=\"noopener\">CDC STEADI — fall-prevention tests (chair stand, balance)</a></li>" +
       "<li><a href=\"https://osteoporosis.ca/too-fit-to-fracture/\" target=\"_blank\" rel=\"noopener\">Osteoporosis Canada — Too Fit to Fracture</a></li></ul>" +
       '<p class="muted small">General information, not medical advice. The demo videos belong to their creators on YouTube.</p></div>';

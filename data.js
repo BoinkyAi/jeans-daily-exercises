@@ -367,19 +367,25 @@
       "Slowly shift your weight onto the line foot until it carries most of your weight, then back.",
       "Switch feet."],
     tips: ["Let the line wobble — that's the point", "Someone at home the first few times"], goal: "2 × 10 per foot, calmly" });
-  E("slack-stand-2h", "slack", 2, "One-leg stand on the line, two hands on the ladder", "hold", 3, 15, { side: true, equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
-    how: ["Both hands on a rung.", "Step one foot onto the middle of the line and lift the other foot.", "Knee soft, eyes ahead.", "Switch legs."],
-    tips: ["Soft knee, relaxed ankle"], goal: "3 × 20 seconds per leg" });
-  E("slack-stand-1h", "slack", 3, "One-leg stand on the line, one hand on the ladder", "hold", 3, 20, { side: true, equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
-    how: ["One hand on a rung, the other arm out for balance.", "Stand on one leg on the line.", "Switch legs."],
-    goal: "3 × 30 seconds per leg" });
-  E("slack-fingertips", "slack", 4, "One-leg stand on the line, fingertips only", "hold", 3, 20, { side: true, equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
+  E("slack-two-feet-2h", "slack", 2, "Both feet on the line, two hands on the ladder", "hold", 3, 20, { equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
+    how: ["Hold a rung with both hands.",
+      "Step one foot onto the middle of the line, then put the other foot on the line in front of it, heel to toe.",
+      "Knees soft, eyes on a spot ahead. Breathe.",
+      "Step off to the floor beside the board."],
+    tips: ["Soft knees, relaxed ankles — small wobbles are normal", "Swap which foot is in front each set"], goal: "3 × 30 seconds, calmly" });
+  E("slack-two-feet-1h", "slack", 3, "Both feet on the line, one hand on the ladder", "hold", 3, 30, { equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
+    how: ["One hand on a rung, the other arm out to the side.", "Both feet on the line, heel to toe.", "Stand tall and steady."],
+    goal: "3 × 30 seconds with a light hand" });
+  E("slack-stand-1h", "slack", 4, "One-leg stand on the line, one hand on the ladder", "hold", 3, 15, { side: true, equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
+    how: ["One hand on a rung.", "Stand on one foot in the middle of the line and lift the other foot.", "Knee soft, eyes ahead.", "Switch legs."],
+    goal: "3 × 20 seconds per leg" });
+  E("slack-fingertips", "slack", 5, "One-leg stand on the line, fingertips only", "hold", 3, 20, { side: true, equip: ["slack", "ladder"], v: "slack-basics", setup: slackSetup,
     how: ["Fingertips resting on a rung.", "Stand on one leg on the line.", "Switch legs."],
     goal: "3 × 30 seconds per leg" });
-  E("slack-knee-bends", "slack", 5, "Mini knee bends on the line", "reps", 2, 6, { side: true, equip: ["slack", "ladder"], v: "slack-knee-bends", setup: slackSetup,
-    how: ["One hand on a rung, one foot on the line, the other foot lifted.", "Bend the standing knee a little, then straighten.", "Switch legs."],
-    tips: ["Tiny bends are plenty"], goal: "3 × 8 per leg" });
-  E("slack-hands-free", "slack", 6, "One-leg stand on the line, hands free", "hold", 3, 20, { side: true, equip: ["slack", "ladder"], flags: ["free"], v: "slack-basics", setup: slackSetup,
+  E("slack-knee-bends", "slack", 6, "Mini knee bends on the line", "reps", 2, 8, { equip: ["slack", "ladder"], v: "slack-knee-bends", setup: slackSetup,
+    how: ["One hand on a rung, both feet on the line, heel to toe.", "Bend both knees a little, then straighten.", "Keep your chest up and your eyes ahead."],
+    tips: ["Tiny bends are plenty"], goal: "3 × 10, smooth and steady" });
+  E("slack-hands-free", "slack", 7, "One-leg stand on the line, hands free", "hold", 3, 20, { side: true, equip: ["slack", "ladder"], flags: ["free"], v: "slack-basics", setup: slackSetup,
     how: ["Hands hovering near the rung.", "Stand on one leg on the line, arms helping you balance.", "Grab the rung any time."],
     goal: "3 × 30 seconds per leg — you've mastered this path." });
 
@@ -408,7 +414,7 @@
     how: ["Vest on. 5 minutes easy.", "4 rounds: 3 minutes at 3–5% incline, 2 minutes flat.", "Easy to finish."],
     goal: "Keep it up 2–3 times a week — you've mastered this path." });
 
-  E("walk-outside", null, 0, "Walk outside", "walk", 1, 20, { v: "treadmill-intervals",
+  E("walk-outside", null, 0, "Walk outside", "walk", 1, 20, {
     how: ["Pick a safe, even route and wear supportive shoes.", "Start easy for a few minutes, then walk briskly — you can talk, but not sing.", "Slow down for the last few minutes."],
     tips: ["Any walking counts toward your 150 minutes a week"] });
 
@@ -461,7 +467,7 @@
     how: ["Stand facing away from the ladder, band ends in your hands at chest height.", "Step forward until it's taut.", "Press your hands straight forward, then return slowly."] });
   X("prone-lift", "Lying back lift", "reps", 2, 8, { equip: ["mat"], flags: ["floor"], v: "prone-lift", zone: "upper",
     how: ["Lie face down, a small towel under your forehead, arms by your sides.", "Gently lift your head and chest an inch or two, looking at the floor.", "Hold 2 seconds, lower."],
-    tips: ["Small lift — this strengthens the muscles that keep you upright", "Good for bones of the spine"] });
+    tips: ["Small lift — this strengthens the muscles that keep you upright", "A pillow under your belly makes it gentler", "Good for the bones of the spine"] });
 
   /* ---------- Warm-up and cool-down lists ---------- */
   const WARM = [
