@@ -221,3 +221,17 @@ details.how li, .howlist li { margin: .25rem 0; }
 .adjbtn { min-height: 3rem; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; }
 .adjbtn[data-act="harder"] { border-color: var(--brand); color: var(--brand); }
 .rnote.down { background: var(--accent-soft); border-radius: 12px; padding: .55rem .8rem; }
+
+/* finished items fold to one line (tap to open again) */
+.check.folded { grid-template-columns: auto 1fr; align-items: center; padding: .35rem .7rem; }
+.check.folded .cbox { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
+.dline { display: flex; align-items: center; gap: .6rem; width: 100%; min-width: 0; background: none; border: 0; padding: .35rem .2rem; min-height: 2.6rem; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.dline .dname { flex: 1; min-width: 0; font-weight: 700; }
+.dline .dsum, .secdone .dsum { color: var(--muted); font-size: .85rem; font-weight: 600; }
+.dtick { color: var(--done); font-weight: 900; font-size: 1.1rem; }
+.dchev { color: var(--muted); }
+.card.folded { padding: .35rem .8rem; background: var(--done-soft); border-color: var(--done); box-shadow: none; }
+.fold-adjust { display: flex; gap: 1.4rem; padding: 0 .2rem .45rem 1.9rem; font-size: .92rem; }
+.secdone { display: flex; align-items: center; gap: .7rem; width: 100%; margin: 1.3rem 0 .4rem; padding: .8rem 1rem; border-radius: var(--radius); border: 2px dashed var(--done); background: var(--done-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.secdone .secname { flex: 1; font-weight: 800; font-size: 1.1rem; }
+.linkbtn.fold { display: block; margin: .3rem 0 .2rem; font-size: .9rem; }

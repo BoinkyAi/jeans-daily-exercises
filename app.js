@@ -167,11 +167,12 @@
     for (const k of other) { if (cards.length >= count) break; if (cards.some(c => c.path === k)) continue; const c = cardFor("s" + cards.length, k); if (c) cards.push(c); }
     const bal = [cardFor("b0", "balance"), m >= 30 ? cardFor("b1", "slack") : null].filter(Boolean);
     const tread = allowed(EX["walk-warmup"]) ? { slot: "w0", path: null, ex: "walk-warmup" } : null;
-    const up = shuffled(D.WARM.filter(w => w.tag === "upper" && allowed(w)).map(w => w.id), rng);
-    const low = shuffled(D.WARM.filter(w => w.tag === "lower" && allowed(w)).map(w => w.id), rng);
+    const dayEx = new Set(cards.concat(bal).map(c => c.ex));
+    const up = shuffled(D.WARM.filter(w => w.tag === "upper" && allowed(w) && !repeats(w.id, dayEx)).map(w => w.id), rng);
+    const low = shuffled(D.WARM.filter(w => w.tag === "lower" && allowed(w) && !repeats(w.id, dayEx)).map(w => w.id), rng);
     const nWarm = m <= 20 ? 1 : 2;
     const seq = ab === "A" ? [up, low, up] : [low, up, low];
-    const warm = tread ? [] : ["w-march"]; const used = new Set(), want = warm.length + nWarm;
+    const warm = tread || repeats("w-march", dayEx) ? [] : ["w-march"]; const used = new Set(), want = warm.length + nWarm;
     for (let i = 0; i < 3 && warm.length < want; i++) { const id = (seq[i] || []).find(x => !used.has(x)); if (id) { warm.push(id); used.add(id); } }
     const floor = ab === "B" && !S.settings.health.nofloor ? cardFor("f0", "floor") : null;
     const cool = floor && onMat.length
@@ -179,7 +180,17 @@
       : shuffled(standing, rng).slice(0, m <= 20 ? 2 : 3);
     return { v: PLAN_V, date: dateStr, kind, ab, name: ab === "A" ? "Strength A — squats, rows, push-ups" : "Strength B — steps, hips, arms", cards: (tread ? [tread] : []).concat(cards, bal), warm, cool, floor };
   }
-  function planFor(dateStr) { const fz = S.plans[dateStr]; return fz && fz.v === PLAN_V ? fz : genPlan(dateStr); }
+  /* warm-up items that are the same move as an exercise card: never both on one day */
+  const SAME_MOVE = { "w-ladder-reach": ["ladder-hand-walk"], "w-march": ["ladder-march"], "w-mini-squats": ["ladder-squat", "ladder-squat-light", "ladder-squat-slow"] };
+  function repeats(id, exs) { return (SAME_MOVE[id] || []).some(x => exs.has(x)); }
+  function tidy(plan, dateStr) {
+    /* saved plans may still pair them: hide the warm-up repeat on display unless it was already ticked (nothing is saved) */
+    if (!plan.warm || !plan.warm.length) return plan;
+    const exs = new Set(allCards(plan).map(c => c.ex)), ck = ((S.drafts[dateStr] || {}).check) || {};
+    const warm = plan.warm.filter(id => ck[id] || !repeats(id, exs));
+    return warm.length === plan.warm.length ? plan : Object.assign({}, plan, { warm });
+  }
+  function planFor(dateStr) { const fz = S.plans[dateStr]; return tidy(fz && fz.v === PLAN_V ? fz : genPlan(dateStr), dateStr); }
   function freeze(dateStr) { if (!S.plans[dateStr]) S.plans[dateStr] = genPlan(dateStr); }
   function allCards(plan) { return plan.cards.concat(plan.floor ? [plan.floor] : []); }
   function setsFor(plan, e) { return S.settings.minutes <= 20 && e.type !== "walk" ? Math.min(e.sets, 2) : e.sets; }
@@ -264,6 +275,24 @@
   function healthNotes() {
     return HEALTH.filter(h => S.settings.health[h.k] && h.k !== "nofloor").map(h => "<li>" + esc(h.note) + "</li>").join("");
   }
+  /* Finished items fold to one line so what is left stands out; tap a folded line to open it again.
+     Display only: nothing is saved, so plans, sets and ticks are untouched. */
+  const openDone = new Set();
+  function cardDone(plan, c, dateStr) {
+    const r = S.drafts[dateStr]; if (!r) return false;
+    const e = EX[c.ex], n = e.type === "walk" ? 1 : setsFor(plan, e);
+    return (((r.sets || {})[c.slot]) || []).filter(Boolean).length >= n;
+  }
+  function cardIt(plan, c, dateStr, dr) { return { done: cardDone(plan, c, dateStr), html: exCard(plan, c, dateStr, dr) }; }
+  function checkIt(w, dateStr, dr) { return { done: !!(w && dr.check && dr.check[w.id]), html: checkItem(w, dateStr, dr) }; }
+  function sectionFold(dateStr, key, title, sub, items, wrap) {
+    items = items.filter(Boolean);
+    const all = items.length > 0 && items.every(x => x.done), k = dateStr + "|sec|" + key;
+    if (all && !openDone.has(k))
+      return '<button class="secdone" data-act="toggle-done" data-key="' + esc(k) + '" aria-expanded="false"><span class="dtick">✓</span><span class="secname">' + title + '</span><span class="dsum">' + (items.length === 1 ? "done" : "all done") + '</span><span class="dchev" aria-hidden="true">▸</span></button>';
+    const body = items.map(x => x.html).join("");
+    return sectionHead(title, sub) + (all ? '<button class="linkbtn fold" data-act="toggle-done" data-key="' + esc(k) + '">Fold this section ▴</button>' : "") + (wrap ? '<div class="' + wrap + '">' + body + "</div>" : body);
+  }
   function viewToday(dateStr) {
     const today = todayStr(), plan = planFor(dateStr), dr = S.drafts[dateStr] || { sets: {}, check: {}, rate: {}, ups: [] };
     const isToday = dateStr === today, L = S.log[dateStr];
@@ -279,26 +308,18 @@
     if (isToday && dueCheckup()) h += '<a class="note link" href="#/progress">📋 Monthly check-up due: the 30-second chair stand and balance test (3 minutes). <b>Do it on the Progress page</b></a>';
 
     if (plan.kind === "rest") {
-      h += sectionHead("Rest & recover", "No workout today. A walk outside and a few gentle stretches help — if you feel like it.");
-      h += '<div class="checklist">' + plan.cool.map(id => checkItem(COOL[id], dateStr, dr)).join("") + "</div>";
+      h += sectionFold(dateStr, "rest", "Rest &amp; recover", "No workout today. A walk outside and a few gentle stretches help — if you feel like it.", plan.cool.map(id => checkIt(COOL[id], dateStr, dr)), "checklist");
       h += finishBlock(dateStr, L, "Mark today done");
       return h;
     }
     const strength = plan.cards.filter(c => /^s/.test(c.slot)), bal = plan.cards.filter(c => /^b/.test(c.slot)), walk = plan.cards.filter(c => /^w/.test(c.slot));
-    let n = 1;
-    if (walk.length) { h += sectionHead(n++ + ". Walk", plan.kind === "strength" ? "On the treadmill — this is your warm-up" : "Safety key on, start slowly"); walk.forEach(c => { h += exCard(plan, c, dateStr, dr); }); }
-    if (plan.warm.length) {
-      h += sectionHead(n++ + (walk.length ? ". Loosen up" : ". Warm up"), walk.length ? "A minute or two for the joints, at the ladder" : "Gently, about 5 minutes");
-      h += '<div class="checklist">' + plan.warm.map(id => checkItem(WARM[id], dateStr, dr)).join("") + "</div>";
-    }
-    if (bal.length) { h += sectionHead(n++ + ". Balance", "Right next to the ladder — grab a rung whenever you need it"); bal.forEach(c => { h += exCard(plan, c, dateStr, dr); }); }
-    if (strength.length) {
-      h += sectionHead(n++ + ". Strength", "Rest about a minute between sets. The last few reps should feel hard but still smooth.");
-      strength.forEach(c => { h += exCard(plan, c, dateStr, dr); });
-    }
-    if (plan.floor) { h += sectionHead(n++ + ". Down to the mat", "Practise getting down — then do your stretches there"); h += exCard(plan, plan.floor, dateStr, dr); }
-    h += sectionHead(n++ + ". Stretch", "Hold each stretch gently — no bouncing, no pain");
-    h += '<div class="checklist">' + plan.cool.map(id => checkItem(COOL[id], dateStr, dr)).join("") + "</div>";
+    let n = 1; const num = t => (n++) + ". " + t;
+    if (walk.length) h += sectionFold(dateStr, "walk", num("Walk"), plan.kind === "strength" ? "On the treadmill — this is your warm-up" : "Safety key on, start slowly", walk.map(c => cardIt(plan, c, dateStr, dr)));
+    if (plan.warm.length) h += sectionFold(dateStr, "warm", num(walk.length ? "Loosen up" : "Warm up"), walk.length ? "A minute or two for the joints, at the ladder" : "Gently, about 5 minutes", plan.warm.map(id => checkIt(WARM[id], dateStr, dr)), "checklist");
+    if (bal.length) h += sectionFold(dateStr, "bal", num("Balance"), "Right next to the ladder — grab a rung whenever you need it", bal.map(c => cardIt(plan, c, dateStr, dr)));
+    if (strength.length) h += sectionFold(dateStr, "strength", num("Strength"), "Rest about a minute between sets. The last few reps should feel hard but still smooth.", strength.map(c => cardIt(plan, c, dateStr, dr)));
+    if (plan.floor) h += sectionFold(dateStr, "floor", num("Down to the mat"), "Practise getting down — then do your stretches there", [cardIt(plan, plan.floor, dateStr, dr)]);
+    h += sectionFold(dateStr, "cool", num("Stretch"), "Hold each stretch gently — no bouncing, no pain", plan.cool.map(id => checkIt(COOL[id], dateStr, dr)), "checklist");
     h += finishBlock(dateStr, L, plan.kind === "walk" ? "Finish" : "Finish workout");
     return h;
   }
@@ -313,13 +334,27 @@
   }
   function checkItem(w, dateStr, dr) {
     if (!w) return "";
-    const on = !!(dr.check && dr.check[w.id]), box = "iv-" + w.id;
+    const on = !!(dr.check && dr.check[w.id]), box = "iv-" + w.id, dkey = dateStr + "|" + w.id;
+    if (on && !openDone.has(dkey))
+      return '<div class="check on folded"><button class="cbox" data-act="check" data-date="' + dateStr + '" data-id="' + esc(w.id) + '" aria-pressed="true" aria-label="Mark ' + esc(w.name) + ' not done">✓</button>' +
+        '<button class="dline" data-act="toggle-done" data-key="' + esc(dkey) + '" aria-expanded="false" aria-label="' + esc(w.name) + ', done. Show it again"><span class="dname">' + esc(w.name) + '</span><span class="dchev" aria-hidden="true">▸</span></button></div>';
     return '<div class="check' + (on ? " on" : "") + '"><button class="cbox" data-act="check" data-date="' + dateStr + '" data-id="' + esc(w.id) + '" aria-pressed="' + on + '" aria-label="Mark ' + esc(w.name) + ' done">' + (on ? "✓" : "") + "</button>" +
       '<div class="cbody"><div class="cname">' + esc(w.name) + ' <span class="dose">' + esc(w.dose || "") + "</span></div>" +
-      '<div class="chow">' + esc(w.how || "") + "</div></div>" + videoBtn(w.v, box) +
+      '<div class="chow">' + esc(w.how || "") + "</div>" + (on ? '<button class="linkbtn fold" data-act="toggle-done" data-key="' + esc(dkey) + '">Fold ▴</button>' : "") + "</div>" + videoBtn(w.v, box) +
       '<div class="inline-video" id="' + box + '" hidden></div></div>';
   }
+  function doneCard(plan, c, dateStr, dr, dkey) {
+    const e = EX[c.ex], n = setsFor(plan, e), adj = (dr.ups || []).filter(u => u.slot === c.slot).pop();
+    const sum = e.type === "walk" ? tgt(e) + " minutes" : n + " × " + tgt(e) + (e.type === "hold" ? " s" : "") + (e.side ? " each side" : "");
+    let h = '<article class="card folded" id="card-' + c.slot + '"><button class="dline" data-act="toggle-done" data-key="' + esc(dkey) + '" aria-expanded="false" aria-label="' + esc(e.name) + ', done. Show it again">' +
+      '<span class="dtick">✓</span><span class="dname">' + esc(e.name) + '</span><span class="dsum">' + esc(sum) + '</span><span class="dchev" aria-hidden="true">▸</span></button>';
+    if (adj) h += '<div class="rnote ' + (adj.dir > 0 ? "up" : "down") + '">' + esc(adj.msg) + ' <button class="linkbtn" data-act="undo-adj" data-date="' + dateStr + '" data-slot="' + c.slot + '">Undo</button></div>';
+    else if (e.id !== "walk-outside") h += '<div class="fold-adjust"><button class="linkbtn" data-act="harder" data-date="' + dateStr + '" data-slot="' + c.slot + '">⬆ Too easy</button><button class="linkbtn" data-act="easier" data-date="' + dateStr + '" data-slot="' + c.slot + '">⬇ Too hard</button></div>';
+    return h + "</article>";
+  }
   function exCard(plan, c, dateStr, dr) {
+    const dkey = dateStr + "|" + c.slot, finished = cardDone(plan, c, dateStr);
+    if (finished && !openDone.has(dkey)) return doneCard(plan, c, dateStr, dr, dkey);
     const e = EX[c.ex], n = setsFor(plan, e), vals = (dr.sets && dr.sets[c.slot]) || [], done = vals.filter(Boolean).length;
     const box = "iv-" + c.slot + "-" + e.id;
     const p = e.path ? PATH[e.path] : null, st = e.path ? STEPS[e.path] : null;
@@ -350,6 +385,7 @@
     const adj = (dr.ups || []).filter(u => u.slot === c.slot).pop();
     if (e.id !== "walk-outside") h += '<div class="adjust"><button class="adjbtn" data-act="harder" data-date="' + dateStr + '" data-slot="' + c.slot + '">⬆ Too easy</button><button class="adjbtn" data-act="easier" data-date="' + dateStr + '" data-slot="' + c.slot + '">⬇ Too hard</button></div>';
     if (adj) h += '<div class="rnote ' + (adj.dir > 0 ? "up" : "down") + '">' + esc(adj.msg) + ' <button class="linkbtn" data-act="undo-adj" data-date="' + dateStr + '" data-slot="' + c.slot + '">Undo</button></div>';
+    if (finished) h += '<button class="linkbtn fold" data-act="toggle-done" data-key="' + esc(dkey) + '">Fold ▴</button>';
     h += "</article>";
     return h;
   }
@@ -621,7 +657,7 @@
   function onClick(ev) {
     const t = ev.target.closest("[data-act]"); if (!t) return;
     const act = t.dataset.act, dateStr = t.dataset.date;
-    if (["check", "set", "harder", "easier", "undo-adj", "daytype", "text", "minutes", "theme", "set-level", "shuffle", "finish", "export", "reset", "demo", "timer30"].includes(act)) ev.preventDefault();
+    if (["check", "set", "harder", "easier", "undo-adj", "daytype", "text", "minutes", "theme", "set-level", "shuffle", "finish", "export", "reset", "demo", "timer30", "toggle-done"].includes(act)) ev.preventDefault();
     switch (act) {
       case "check": { freeze(dateStr); const dr = draft(dateStr); dr.check[t.dataset.id] = !dr.check[t.dataset.id]; syncLog(dateStr); save(); rerender(); break; }
       case "set": {
@@ -650,6 +686,7 @@
         box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.dataset.vid) + '?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="Demo video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="linkbtn" data-act="close-demo" data-box="' + t.dataset.box + '">Close video</button>';
         box.hidden = false; break;
       }
+      case "toggle-done": { const k = t.dataset.key; if (openDone.has(k)) openDone.delete(k); else openDone.add(k); rerender(); break; }
       case "close-demo": { const box = document.getElementById(t.dataset.box); if (box) { box.hidden = true; box.innerHTML = ""; } break; }
       case "daytype": {
         S.settings.week[t.dataset.d] = t.dataset.t; unfreezeFuture(); save();
