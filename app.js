@@ -581,12 +581,29 @@
     if (!S.settings.sound) return;
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f || 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (ms || 180) / 1000); o.start(); o.stop(actx.currentTime + (ms || 180) / 1000); } catch (e) { /* no audio */ }
   }
-  let T = null, wake = null;
-  function stopTimer() { if (T) { clearInterval(T.iv); T = null; } $("#timer").hidden = true; if (wake) { try { wake.release(); } catch (e) { /* */ } wake = null; } }
+  let T = null, R = null;
+  /* Keep the screen on while any timer runs (hold or rest), and take it back when the page returns to view. */
+  let wakeLock = null, wakePending = false, wakeTipShown = false;
+  function wakeTip() {
+    if (wakeTipShown) return; wakeTipShown = true;
+    toast("If the screen still turns off: Settings › Display & Brightness › Auto-Lock › Never while you exercise (Low Power Mode also forces it off).");
+  }
+  function syncAwake() {
+    if (!(T || R)) { if (wakeLock) { const w = wakeLock; wakeLock = null; w.release().catch(() => {}); } return; }
+    if (wakeLock || wakePending) return;
+    if (!("wakeLock" in navigator)) { wakeTip(); return; }
+    wakePending = true;
+    navigator.wakeLock.request("screen").then(w => {
+      wakePending = false;
+      if (!(T || R)) { w.release().catch(() => {}); return; }
+      wakeLock = w; w.addEventListener("release", () => { if (wakeLock === w) wakeLock = null; });
+    }).catch(() => { wakePending = false; wakeTip(); });
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncAwake(); });
+  function stopTimer() { if (T) { clearInterval(T.iv); T = null; } $("#timer").hidden = true; syncAwake(); }
   function runPhases(phases, title, onDone) {
     stopTimer();
     const el = $("#timer"); el.hidden = false;
-    try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(w => { wake = w; }).catch(() => {}); } catch (e) { /* */ }
     let i = 0, left = phases[0].secs;
     const paint = () => { $("#t-title").textContent = title; $("#t-label").textContent = phases[i].label; $("#t-num").textContent = left; el.classList.toggle("switch", !!phases[i].switch); };
     paint(); beep(660, 120);
@@ -597,16 +614,17 @@
       if (i >= phases.length) { beep(990, 400); if (navigator.vibrate) navigator.vibrate(300); stopTimer(); onDone && onDone(); return; }
       beep(880, 250); left = phases[i].secs; paint();
     }, 1000) };
+    syncAwake();
   }
-  let R = null;
   function startRest(secs, label) {
     stopRest();
     const bar = $("#restbar"); let left = secs; bar.hidden = false;
     const paint = () => { $("#r-num").textContent = left; $("#r-label").textContent = label || ""; };
     paint();
     R = setInterval(() => { left--; if (left <= 0) { beep(880, 300); stopRest(); toast("Rest over — next set when you’re ready."); return; } paint(); }, 1000);
+    syncAwake();
   }
-  function stopRest() { if (R) clearInterval(R); R = null; const b = $("#restbar"); if (b) b.hidden = true; }
+  function stopRest() { if (R) clearInterval(R); R = null; const b = $("#restbar"); if (b) b.hidden = true; syncAwake(); }
 
   /* ---------------- actions ---------------- */
   function cardIn(plan, slot) { return allCards(plan).find(c => c.slot === slot); }
