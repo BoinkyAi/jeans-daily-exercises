@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-text="large" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strong &amp; Steady — strength, balance &amp; mobility at home</title>
+<meta name="description" content="A daily home exercise plan for strength, balance and mobility: Swedish ladder, resistance bands, light weights, weight vest, treadmill, GIBBON slackboard and mat. Step-by-step guides and demo videos.">
+<meta name="theme-color" content="#0f6b5c">
+<meta property="og:title" content="Strong & Steady">
+<meta property="og:description" content="Strength, balance and mobility at home — a daily plan that grows with you.">
+<meta property="og:image" content="https://boinkyai.github.io/strong-and-steady/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Strong & Steady">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/today"><img src="icon.svg" alt="" width="34" height="34"><span>Strong &amp; Steady</span></a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#/today" data-page="today"><span class="ti">📅</span><span>Today</span></a>
+    <a href="#/library" data-page="library"><span class="ti">📖</span><span>Exercises</span></a>
+    <a href="#/progress" data-page="progress"><span class="ti">📈</span><span>Progress</span></a>
+    <a href="#/guide" data-page="guide"><span class="ti">🛟</span><span>Guide</span></a>
+    <a href="#/settings" data-page="settings"><span class="ti">⚙️</span><span>Settings</span></a>
+  </nav>
+</header>
+<main id="app" tabindex="-1"><noscript>Please turn on JavaScript to use Strong &amp; Steady.</noscript></main>
+<div id="timer" class="timer" hidden role="dialog" aria-live="assertive" aria-label="Timer">
+  <div class="t-title" id="t-title"></div>
+  <div class="t-label" id="t-label"></div>
+  <div class="t-num" id="t-num"></div>
+  <button class="btn big" data-act="stop-timer">Stop</button>
+</div>
+<div id="restbar" class="restbar" hidden aria-live="polite"><span>Rest <b id="r-num"></b> s <span id="r-label" class="muted"></span></span><button class="btn small" data-act="skip-rest">Skip</button></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true"><div class="m-card" id="m-body"></div></div>
+<script src="data.js"></script>
+<script src="videos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
